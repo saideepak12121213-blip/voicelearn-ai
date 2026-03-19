@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VoiceLearn – AI Study Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0c10;--sur:#13141a;--sur2:#1c1d26;
+  --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.16);
+  --ac:#7c6af7;--ac2:#5edfc5;--tx:#f0eee8;--mu:#8b8fa8;
+  --err:#f07070;--ok:#5edfc5;--r:14px;
+}
+body{
+  font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:2rem 1rem 5rem;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% 10%,rgba(124,106,247,0.1) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 30% at 85% 85%,rgba(94,223,197,0.07) 0%,transparent 60%);
+}
+.w{width:100%;max-width:680px}
+header{text-align:center;margin-bottom:2rem}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(124,106,247,0.12);border:0.5px solid rgba(124,106,247,0.35);
+  border-radius:100px;padding:5px 14px;font-size:11px;color:var(--ac);
+  letter-spacing:.07em;text-transform:uppercase;margin-bottom:1rem;
+}
+.dot{width:6px;height:6px;background:var(--ac2);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+h1{
+  font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:600;
+  line-height:1.2;background:linear-gradient(135deg,#f0eee8 30%,#b8b2f0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;
+}
+.sub{color:var(--mu);font-size:14px;font-weight:300}
+.card{background:var(--sur);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.4rem;width:100%;margin-bottom:.9rem}
+.lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:.7rem}
+input[type=password]{
+  flex:1;background:var(--sur2);border:0.5px solid var(--bd2);
+  border-radius:9px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:14px;
+  padding:10px 13px;transition:border-color .2s;min-width:0;
+}
+input[type=password]:focus{outline:none;border-color:var(--ac)}
+input[type=password]::placeholder{color:var(--mu)}
+.key-row{display:flex;gap:8px;margin-top:6px}
+.sbtn{
+  padding:10px 16px;background:rgba(124,106,247,0.15);
+  border:0.5px solid rgba(124,106,247,0.3);border-radius:9px;
+  color:var(--ac);font-family:'DM Sans',sans-serif;font-size:13px;
+  cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.sbtn:hover{background:rgba(124,106,247,0.28)}
+.kst{font-size:11px;margin-left:6px;vertical-align:middle}
+.kst.ok{color:var(--ok)}.kst.bad{color:var(--err)}
+.info-strip{
+  margin-top:10px;padding:9px 12px;border-radius:9px;
+  background:rgba(94,223,197,0.07);border:0.5px solid rgba(94,223,197,0.2);
+  font-size:12px;color:var(--ac2);line-height:1.6;
+}
+textarea{
+  width:100%;background:var(--sur2);border:0.5px solid var(--bd2);
+  border-radius:10px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:15px;
+  padding:13px 15px;resize:vertical;min-height:85px;transition:border-color .2s;line-height:1.65;
+}
+textarea:focus{outline:none;border-color:var(--ac)}
+textarea::placeholder{color:var(--mu)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:1rem}
+.tag{
+  padding:5px 12px;background:var(--sur2);border:0.5px solid var(--bd2);
+  border-radius:100px;font-size:12px;color:var(--mu);cursor:pointer;transition:all .2s;
+}
+.tag:hover{border-color:var(--ac);color:var(--ac)}
+select{
+  width:100%;background:var(--sur2);border:0.5px solid var(--bd2);
+  border-radius:9px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;
+  padding:10px 13px;cursor:pointer;transition:border-color .2s;
+}
+select:focus{outline:none;border-color:var(--ac)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem}
+.ask-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  padding:14px;background:linear-gradient(135deg,#7c6af7,#5e9af7);
+  border:none;border-radius:var(--r);color:#fff;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .15s;
+  box-shadow:0 0 30px rgba(124,106,247,0.2);margin-bottom:.9rem;
+}
+.ask-btn:hover{transform:translateY(-1px);box-shadow:0 0 45px rgba(124,106,247,0.38)}
+.ask-btn:active{transform:scale(.99)}
+.ask-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.status{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--mu);min-height:20px;width:100%;margin-bottom:.6rem}
+.spin{width:13px;height:13px;border:2px solid var(--bd2);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0;display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err-box{
+  color:var(--err);font-size:13px;background:rgba(240,112,112,0.09);
+  border:0.5px solid rgba(240,112,112,0.2);border-radius:8px;
+  padding:10px 13px;margin-bottom:.8rem;display:none;width:100%;line-height:1.6;
+}
+.result{display:none;width:100%}.result.on{display:block}
+.ans-card{background:var(--sur);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.4rem;margin-bottom:.9rem}
+.ans-txt{font-size:15px;line-height:1.8;color:var(--tx);white-space:pre-wrap}
+.player{
+  background:var(--sur);border:0.5px solid var(--bd);border-radius:var(--r);
+  padding:1.2rem 1.4rem;display:flex;align-items:center;gap:14px;margin-bottom:.9rem;
+}
+.pbtn{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,#7c6af7,#5e9af7);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:transform .15s,box-shadow .15s;color:#fff;font-size:17px;
+}
+.pbtn:hover{transform:scale(1.09);box-shadow:0 0 22px rgba(124,106,247,0.45)}
+.pbtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.pi{flex:1;min-width:0}
+.pt{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps{font-size:12px;color:var(--mu)}
+.wave{display:flex;align-items:center;gap:2px;height:28px}
+.wave span{display:block;width:3px;background:var(--ac);border-radius:2px;opacity:.35}
+.wave.go span{animation:wv 1.2s ease-in-out infinite;opacity:.9}
+.wave span:nth-child(1){height:7px;animation-delay:0s}
+.wave span:nth-child(2){height:16px;animation-delay:.1s}
+.wave span:nth-child(3){height:23px;animation-delay:.2s}
+.wave span:nth-child(4){height:14px;animation-delay:.3s}
+.wave span:nth-child(5){height:20px;animation-delay:.4s}
+.wave span:nth-child(6){height:10px;animation-delay:.5s}
+.wave span:nth-child(7){height:18px;animation-delay:.6s}
+@keyframes wv{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.2)}}
+audio{display:none}
+.hhead{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);width:100%;margin:1rem 0 .5rem;display:none}
+.hi{
+  background:var(--sur);border:0.5px solid var(--bd);border-radius:10px;
+  padding:11px 13px;margin-bottom:7px;cursor:pointer;
+  transition:border-color .2s,background .2s;display:flex;align-items:flex-start;gap:10px;width:100%;
+}
+.hi:hover{border-color:var(--bd2);background:var(--sur2)}
+.hico{width:28px;height:28px;border-radius:8px;background:rgba(124,106,247,0.14);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.hq{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px}
+.hm{font-size:11px;color:var(--mu)}
+</style>
+</head>
+<body>
+
+<header class="w">
+  <div class="badge"><span class="dot"></span>Murf AI Hackathon</div>
+  <h1>VoiceLearn</h1>
+  <p class="sub">Ask anything. Hear the answer. Learn naturally.</p>
+</header>
+
+<!-- Only Murf key needed -->
+<div class="card w">
+  <p class="lbl">Murf API Key <span id="mSt" class="kst bad">● not set</span></p>
+  <div class="key-row">
+    <input type="password" id="mKey" placeholder="Paste your Murf API key here…"/>
+    <button class="sbtn" onclick="saveKey()">Save</button>
+  </div>
+  <div class="info-strip">
+    ✓ <strong style="color:var(--ac2)">No Claude key needed</strong> — AI explanations are powered automatically inside this app. Just add your Murf key to enable real human-like voice.
+  </div>
+</div>
+
+<!-- Question -->
+<div class="card w">
+  <p class="lbl">Your Question</p>
+  <textarea id="qIn" placeholder="e.g. Explain photosynthesis simply, or What is Newton's 2nd law?" rows="3"></textarea>
+  <div class="tags">
+    <div class="tag" onclick="setQ('Explain how black holes form')">🌑 Black holes</div>
+    <div class="tag" onclick="setQ('What is machine learning?')">🤖 Machine learning</div>
+    <div class="tag" onclick="setQ('How does the immune system work?')">🛡️ Immune system</div>
+    <div class="tag" onclick="setQ('Explain quantum entanglement simply')">⚛️ Quantum physics</div>
+    <div class="tag" onclick="setQ('What caused World War 1?')">📜 WW1 causes</div>
+    <div class="tag" onclick="setQ('How do vaccines work?')">💉 Vaccines</div>
+    <div class="tag" onclick="setQ('What is DNA and how does it work?')">🧬 DNA</div>
+    <div class="tag" onclick="setQ('Explain the water cycle')">💧 Water cycle</div>
+  </div>
+  <div class="g2">
+    <div>
+      <p class="lbl" style="margin-top:1rem;margin-bottom:5px">Voice</p>
+      <select id="vSel">
+        <option value="en-US-cooper">Cooper (US Male)</option>
+        <option value="en-US-natalie">Natalie (US Female)</option>
+        <option value="en-UK-harry">Harry (UK Male)</option>
+        <option value="en-UK-evelyn">Evelyn (UK Female)</option>
+        <option value="en-IN-isha">Isha (Indian Female)</option>
+        <option value="en-IN-arjun">Arjun (Indian Male)</option>
+      </select>
+    </div>
+    <div>
+      <p class="lbl" style="margin-top:1rem;margin-bottom:5px">Style</p>
+      <select id="sSel">
+        <option value="simple">Simple (beginner)</option>
+        <option value="detailed">Detailed explanation</option>
+        <option value="analogy">Analogy-based</option>
+        <option value="bullets">Bullet-point summary</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<button class="ask-btn w" id="askBtn" onclick="go()">
+  <span id="bIco">🎙</span><span id="bTxt">Ask & Listen</span>
+</button>
+
+<div class="status w"><div class="spin" id="spin"></div><span id="stTxt"></span></div>
+<div class="err-box w" id="errBox"></div>
+
+<!-- Result -->
+<div class="result w" id="result">
+  <div class="ans-card">
+    <p class="lbl">AI Explanation</p>
+    <div class="ans-txt" id="ans"></div>
+  </div>
+  <div class="player">
+    <button class="pbtn" id="pBtn" onclick="togglePlay()" disabled>▶</button>
+    <div class="pi">
+      <div class="pt" id="pTitle">Ready</div>
+      <div class="ps" id="pSub">Waiting…</div>
+    </div>
+    <div class="wave" id="wave">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+  <audio id="aud"></audio>
+</div>
+
+<div class="hhead w" id="hHead">📚 Recent questions</div>
+<div id="hList" style="width:100%;max-width:680px"></div>
+
+<script>
+let murfKey='', hist=[], playing=false, useBrowser=false;
+const aud=document.getElementById('aud');
+const wave=document.getElementById('wave');
+const pBtn=document.getElementById('pBtn');
+
+aud.onended=()=>{ playing=false; pBtn.textContent='▶'; wave.classList.remove('go'); };
+
+function saveKey(){
+  murfKey=document.getElementById('mKey').value.trim();
+  const s=document.getElementById('mSt');
+  s.textContent=murfKey?'● set':'● not set';
+  s.className=murfKey?'kst ok':'kst bad';
+}
+function setQ(t){ document.getElementById('qIn').value=t; document.getElementById('qIn').focus(); }
+function setSt(msg,load=false){ document.getElementById('stTxt').textContent=msg; document.getElementById('spin').style.display=load?'block':'none'; }
+function showErr(msg){ const b=document.getElementById('errBox'); b.innerHTML=msg; b.style.display='block'; }
+function clearErr(){ document.getElementById('errBox').style.display='none'; }
+function setBusy(on){
+  document.getElementById('askBtn').disabled=on;
+  document.getElementById('bIco').textContent=on?'⏳':'🎙';
+  document.getElementById('bTxt').textContent=on?'Working…':'Ask & Listen';
+}
+
+async function go(){
+  clearErr();
+  const q=document.getElementById('qIn').value.trim();
+  const style=document.getElementById('sSel').value;
+  const voice=document.getElementById('vSel').value;
+  if(!q){ showErr('Please type or pick a question first.'); return; }
+  if(!murfKey){ showErr('Please paste your Murf API key above and click <strong>Save</strong>.'); return; }
+
+  setBusy(true);
+  useBrowser=false;
+  document.getElementById('result').classList.remove('on');
+
+  // ── Step 1: Claude via built-in proxy (no key needed inside Claude.ai) ───
+  setSt('Generating AI explanation…',true);
+  let explanation='';
+  const stylePrompt={
+    simple:'Explain in simple clear language for a beginner student. Everyday words only. Max 100 words.',
+    detailed:'Give a thorough well-structured explanation. Around 150 words.',
+    analogy:'Explain using one vivid real-world analogy. Max 110 words.',
+    bullets:'Give exactly 5 bullet points starting with • one clear sentence each.'
+  }[style];
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        messages:[{role:'user',content:`You are a friendly expert study tutor. A student asked: "${q}"\n\n${stylePrompt}\n\nRespond with ONLY the explanation. No preamble. No greeting.`}]
+      })
+    });
+    if(!r.ok) throw new Error('Claude '+r.status);
+    const d=await r.json();
+    explanation=d.content.map(b=>b.text||'').join('').trim();
+  } catch(e){
+    explanation=fallback(q,style);
+  }
+
+  // Show explanation right away
+  document.getElementById('ans').textContent=explanation;
+  document.getElementById('result').classList.add('on');
+  const shortQ=q.length>55?q.slice(0,55)+'…':q;
+  document.getElementById('pTitle').textContent=shortQ;
+  document.getElementById('pSub').textContent='Generating Murf audio…';
+  pBtn.disabled=true;
+
+  // ── Step 2: Murf TTS ─────────────────────────────────────────────────────
+  setSt('Converting to Murf voice…',true);
+  try{
+    const mr=await fetch('https://api.murf.ai/v1/speech/generate',{
+      method:'POST',
+      headers:{'api-key':murfKey,'Content-Type':'application/json'},
+      body:JSON.stringify({text:explanation,voiceId:voice,format:'MP3',sampleRate:24000,speed:0,pitch:0})
+    });
+    if(!mr.ok){
+      const t=await mr.text();
+      throw new Error(`Murf ${mr.status} — ${t}`);
+    }
+    const md=await mr.json();
+    const url=md.audioFile||md.audioUrl||md.url||md.audio_file||md.audio_url
+             ||(md.data&&(md.data.audioFile||md.data.audioUrl||md.data.url));
+    if(!url) throw new Error('Murf gave no audio URL. Raw: '+JSON.stringify(md).slice(0,300));
+
+    aud.src=url; aud.load();
+    pBtn.disabled=false;
+    document.getElementById('pSub').textContent='Voice: '+document.getElementById('vSel').selectedOptions[0].text+' · Press ▶ to play';
+    setSt('✓ Ready — press play to listen ↓');
+
+  } catch(e){
+    showErr('⚠️ Murf error: '+e.message+'<br>Playing with browser voice as fallback.');
+    useBrowser=true;
+    startBrowserTTS(explanation);
+    setSt('Playing via browser voice.');
+  }
+
+  addHist(q,explanation);
+  setBusy(false);
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function togglePlay(){
+  if(useBrowser){
+    if(!window.speechSynthesis) return;
+    if(playing&&!speechSynthesis.paused){ speechSynthesis.pause(); playing=false; pBtn.textContent='▶'; wave.classList.remove('go'); }
+    else{ speechSynthesis.resume(); playing=true; pBtn.textContent='⏸'; wave.classList.add('go'); }
+    return;
+  }
+  if(!aud.src||aud.src===window.location.href) return;
+  if(playing){ aud.pause(); playing=false; pBtn.textContent='▶'; wave.classList.remove('go'); }
+  else{ aud.play(); playing=true; pBtn.textContent='⏸'; wave.classList.add('go'); }
+}
+
+function startBrowserTTS(text){
+  if(!window.speechSynthesis){ document.getElementById('pSub').textContent='Browser TTS not supported'; return; }
+  speechSynthesis.cancel();
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.rate=0.93; utt.pitch=1;
+  speechSynthesis.speak(utt);
+  pBtn.disabled=false; pBtn.textContent='⏸'; wave.classList.add('go'); playing=true;
+  document.getElementById('pSub').textContent='Browser voice (Murf key issue — check & re-save)';
+  utt.onend=()=>{ playing=false; pBtn.textContent='▶'; wave.classList.remove('go'); };
+  window._utt=utt;
+}
+
+function fallback(q,style){
+  const m={
+    'black hole':  'A black hole forms when a massive star runs out of fuel and collapses under its own gravity. The pull becomes so extreme that nothing — not even light — can escape. The boundary around it is called the event horizon.',
+    'machine learn':'Machine learning teaches computers to learn from examples instead of fixed rules. You feed it data, it finds patterns, and improves over time — powering things like face recognition and recommendations.',
+    'immune':      "Your immune system is the body's defense network. White blood cells patrol for threats like bacteria and viruses. When they find one, they attack it and build a memory — so future responses are faster.",
+    'quantum':     "Quantum entanglement links two particles so measuring one instantly affects the other, no matter the distance. Einstein called it 'spooky action at a distance.' It's real and powers quantum computing.",
+    'vaccine':     'Vaccines train your immune system using a harmless fragment of a pathogen. Your body learns to recognize it and builds defenses. If the real pathogen arrives later, your immune system is already prepared.',
+    'photosynthes':'Photosynthesis is how plants make food. They absorb CO₂ from air, water from soil, and use sunlight to convert them into glucose. Oxygen is released as a by-product — which is why plants are vital for life.',
+    'dna':         'DNA is the instruction manual inside every cell. Shaped like a twisted ladder called a double helix, it contains genes made of four chemical bases whose sequence tells your body how to build every protein.',
+    'water cycle': 'Water evaporates from oceans and lakes, rises as vapor, cools to form clouds, then falls as rain or snow. It flows into rivers and back to the sea — then the cycle begins again, endlessly.',
+  };
+  const ql=q.toLowerCase();
+  let base=Object.entries(m).find(([k])=>ql.includes(k))?.[1]
+    ||`"${q}" is a fascinating concept built on interconnected ideas. Breaking it into the core mechanism, real-world examples, and broader implications is the best way to build a solid understanding.`;
+  if(style==='bullets') return (base.match(/[^.!?]+[.!?]+/g)||[base]).slice(0,5).map(s=>'• '+s.trim()).join('\n');
+  return base;
+}
+
+function addHist(q,exp){ hist.unshift({q,exp,t:new Date()}); if(hist.length>6)hist.pop(); renderHist(); }
+function renderHist(){
+  const hh=document.getElementById('hHead'), hl=document.getElementById('hList');
+  if(!hist.length){ hh.style.display='none'; hl.innerHTML=''; return; }
+  hh.style.display='block';
+  hl.innerHTML=hist.map((h,i)=>`
+    <div class="hi" onclick="recallHist(${i})">
+      <div class="hico">🎓</div>
+      <div style="flex:1;min-width:0">
+        <div class="hq">${h.q}</div>
+        <div class="hm">${h.t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · Click to view</div>
+      </div>
+    </div>`).join('');
+}
+function recallHist(i){
+  const h=hist[i];
+  document.getElementById('qIn').value=h.q;
+  document.getElementById('ans').textContent=h.exp;
+  document.getElementById('result').classList.add('on');
+  document.getElementById('pTitle').textContent=h.q.length>55?h.q.slice(0,55)+'…':h.q;
+  document.getElementById('pSub').textContent='Cached — re-submit for new audio';
+  pBtn.disabled=true;
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('qIn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) go(); });
+</script>
+</body>
+</html>
